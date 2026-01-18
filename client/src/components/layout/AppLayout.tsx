@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { 
   LayoutDashboard, 
@@ -10,7 +10,10 @@ import {
   ShieldCheck,
   Menu,
   LogOut,
-  BrainCircuit
+  BrainCircuit,
+  Network,
+  Languages,
+  Globe
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -26,14 +29,23 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const [language, setLanguage] = useState("EN");
 
   const sidebarLinks = [
     { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
     { icon: Files, label: "Cases", href: "/cases" },
     { icon: Users, label: "Citizens", href: "/citizens" },
-    { icon: BrainCircuit, label: "AI Insights", href: "/insights" },
+    { icon: BrainCircuit, label: "Insights", href: "/insights" },
+    { icon: Network, label: "Integrations", href: "/integrations" },
     { icon: Settings, label: "Settings", href: "/settings" },
   ];
+
+  // Helper to check active state
+  const isActive = (path: string) => {
+    if (path === '/dashboard' && location === '/dashboard') return true;
+    if (path !== '/dashboard' && location.startsWith(path)) return true;
+    return false;
+  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col md:flex-row">
@@ -60,7 +72,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               {sidebarLinks.map((link) => (
                 <Link key={link.href} href={link.href}>
                   <div className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${
-                    location === link.href 
+                    isActive(link.href)
                       ? "bg-primary/10 text-primary font-medium" 
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}>
@@ -81,14 +93,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <ShieldCheck className="h-6 w-6" />
             <span>CivicMind</span>
           </div>
-          <div className="text-xs text-muted-foreground mt-1">Government OS v2.0</div>
+          <div className="text-xs text-muted-foreground mt-1">Government OS v2.1</div>
         </div>
 
         <nav className="flex-1 p-4 space-y-2">
           {sidebarLinks.map((link) => (
             <Link key={link.href} href={link.href}>
               <div className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors cursor-pointer ${
-                location.startsWith(link.href)
+                isActive(link.href)
                   ? "bg-sidebar-accent text-sidebar-primary font-medium border-l-2 border-sidebar-primary" 
                   : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
               }`}>
@@ -120,7 +132,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 flex flex-col min-h-screen overflow-hidden">
         {/* Top Header */}
         <header className="h-16 border-b bg-card flex items-center justify-between px-6 sticky top-0 z-10">
-          <div className="relative w-96">
+          <div className="relative w-96 hidden md:block">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <input 
               type="text" 
@@ -129,7 +141,23 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             />
           </div>
           
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 ml-auto md:ml-0">
+            {/* Language Selector */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" className="gap-2">
+                  <Globe className="h-4 w-4" />
+                  <span>{language}</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setLanguage("EN")}>English</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage("DE")}>Deutsch</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage("FR")}>Français</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage("IT")}>Italiano</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Button variant="ghost" size="icon" className="relative">
               <Bell className="h-5 w-5 text-muted-foreground" />
               <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-destructive rounded-full border-2 border-card"></span>
