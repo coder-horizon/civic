@@ -26,18 +26,21 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useTranslation } from "@/lib/i18n";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
-  const [language, setLanguage] = useState("EN");
+  const { t, setLanguage, language } = useTranslation();
+  const { toast } = useToast();
 
   const sidebarLinks = [
-    { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
-    { icon: Files, label: "Cases", href: "/cases" },
-    { icon: Users, label: "Citizens", href: "/citizens" },
-    { icon: BrainCircuit, label: "Insights", href: "/insights" },
-    { icon: Network, label: "Integrations", href: "/integrations" },
-    { icon: Settings, label: "Settings", href: "/settings" },
+    { icon: LayoutDashboard, label: t("Dashboard"), href: "/dashboard" },
+    { icon: Files, label: t("Cases"), href: "/cases" },
+    { icon: Users, label: t("Citizens"), href: "/citizens" },
+    { icon: BrainCircuit, label: t("Insights"), href: "/insights" },
+    { icon: Network, label: t("Integrations"), href: "/integrations" },
+    { icon: Settings, label: t("Settings"), href: "/settings" },
   ];
 
   // Helper to check active state
@@ -45,6 +48,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     if (path === '/dashboard' && location === '/dashboard') return true;
     if (path !== '/dashboard' && location.startsWith(path)) return true;
     return false;
+  };
+
+  const handleLogout = () => {
+    toast({
+      title: "Logged Out",
+      description: "You have been securely logged out of the system.",
+    });
+    window.location.href = "/";
   };
 
   return (
@@ -89,10 +100,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex flex-col w-64 bg-sidebar border-r border-sidebar-border text-sidebar-foreground">
         <div className="p-6 border-b border-sidebar-border">
-          <div className="flex items-center gap-2 font-heading font-bold text-xl text-sidebar-primary">
-            <ShieldCheck className="h-6 w-6" />
-            <span>CivicMind</span>
-          </div>
+          <Link href="/dashboard">
+            <div className="flex items-center gap-2 font-heading font-bold text-xl text-sidebar-primary cursor-pointer hover:opacity-90">
+              <ShieldCheck className="h-6 w-6" />
+              <span>CivicMind</span>
+            </div>
+          </Link>
           <div className="text-xs text-muted-foreground mt-1">Government OS v2.1</div>
         </div>
 
@@ -121,7 +134,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <p className="text-sm font-medium truncate text-sidebar-foreground">Jane Doe</p>
               <p className="text-xs text-muted-foreground truncate">Senior Case Officer</p>
             </div>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-sidebar-foreground">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="h-8 w-8 text-muted-foreground hover:text-sidebar-foreground hover:bg-destructive/20 hover:text-destructive"
+              onClick={handleLogout}
+            >
               <LogOut className="h-4 w-4" />
             </Button>
           </div>
@@ -136,7 +154,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <input 
               type="text" 
-              placeholder="Search cases, citizens, or policies..." 
+              placeholder={t("Search cases, citizens, or policies...")}
               className="w-full bg-muted/50 border-none rounded-md pl-9 pr-4 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
@@ -154,7 +172,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <DropdownMenuItem onClick={() => setLanguage("EN")}>English</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setLanguage("DE")}>Deutsch</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setLanguage("FR")}>Français</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setLanguage("IT")}>Italiano</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage("MK")}>Македонски</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 

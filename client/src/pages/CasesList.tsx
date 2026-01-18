@@ -28,11 +28,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { mockCases, mockDepartments } from "@/lib/mockData";
+import { useTranslation } from "@/lib/i18n";
 
 export default function CasesList() {
   const [departmentFilter, setDepartmentFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const { t } = useTranslation();
 
   const filteredCases = mockCases.filter(c => {
     const matchDept = departmentFilter === "all" || c.department === departmentFilter;
@@ -47,13 +49,13 @@ export default function CasesList() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-heading font-bold text-foreground">Case Management</h1>
-          <p className="text-muted-foreground">Overview of all active cases across departments.</p>
+          <h1 className="text-3xl font-heading font-bold text-foreground">{t("Case Management")}</h1>
+          <p className="text-muted-foreground">{t("Overview of all active cases across departments.")}</p>
         </div>
         <Link href="/cases/new">
           <Button className="gap-2 w-full sm:w-auto">
             <Plus className="h-4 w-4" />
-            Open New Case
+            {t("Open New Case")}
           </Button>
         </Link>
       </div>
@@ -64,7 +66,7 @@ export default function CasesList() {
           <div className="relative flex-1 w-full">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input 
-              placeholder="Search by ID, title or applicant..." 
+              placeholder={t("Search by ID, title or applicant...")} 
               className="pl-9" 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

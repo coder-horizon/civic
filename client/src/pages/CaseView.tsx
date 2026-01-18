@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useRoute } from "wouter";
 import { mockCases } from "@/lib/mockData";
 import { 
@@ -15,7 +15,9 @@ import {
   Download,
   Users,
   Clock,
-  ArrowUpRight
+  ArrowUpRight,
+  Send,
+  Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,11 +27,50 @@ import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
 
 export default function CaseView() {
   const [match, params] = useRoute("/cases/:id");
   const caseId = params?.id;
   const caseData = mockCases.find(c => c.id === caseId) || mockCases[0];
+  const { toast } = useToast();
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiQuery, setAiQuery] = useState("");
+
+  const handleApprove = () => {
+    toast({
+      title: "Case Approved",
+      description: `${caseData.title} has been approved. Notification sent to ${caseData.applicant}.`,
+    });
+  };
+
+  const handleRequestInfo = () => {
+    toast({
+      title: "Information Requested",
+      description: `Automated email sent to ${caseData.applicant} requesting additional documents.`,
+    });
+  };
+
+  const handleAiQuery = () => {
+    if (!aiQuery) return;
+    setAiLoading(true);
+    setTimeout(() => {
+      setAiLoading(false);
+      setAiQuery("");
+      toast({
+        title: "AI Response",
+        description: "Based on the canton regulations, this case meets 95% of the criteria. Manual review of the site plan is the only pending item.",
+      });
+    }, 1500);
+  };
+
+  const handleInspectPlan = () => {
+    window.open("/assets/generated_images/abstract_blue_geometric_data_network_background_for_government_tech.png", "_blank");
+    toast({
+      title: "Opening Document",
+      description: "Opening site plan in new viewer window...",
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -54,8 +95,8 @@ export default function CaseView() {
           </div>
         </div>
         <div className="flex gap-2">
-           <Button variant="outline">Request Info</Button>
-           <Button className="bg-emerald-600 hover:bg-emerald-700 text-white">Approve Case</Button>
+           <Button variant="outline" onClick={handleRequestInfo}>Request Info</Button>
+           <Button className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={handleApprove}>Approve Case</Button>
         </div>
       </div>
 
@@ -139,7 +180,7 @@ export default function CaseView() {
               <TabsContent value="documents" className="flex-1 p-6">
                 <div className="grid grid-cols-2 gap-4">
                   {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="border rounded-lg p-4 hover:bg-muted/30 transition-colors group cursor-pointer">
+                    <div key={i} className="border rounded-lg p-4 hover:bg-muted/30 transition-colors group cursor-pointer" onClick={() => toast({description: "Downloading document..."})}>
                       <div className="flex items-start justify-between mb-3">
                          <FileText className="h-8 w-8 text-primary/60" />
                          <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -151,6 +192,29 @@ export default function CaseView() {
                     </div>
                   ))}
                 </div>
+              </TabsContent>
+
+              <TabsContent value="history" className="flex-1 p-6">
+                 <div className="space-y-6 pl-2 border-l-2 border-muted ml-2">
+                    <div className="relative pl-6">
+                       <div className="absolute -left-[9px] top-1 h-4 w-4 rounded-full bg-primary border-4 border-background"></div>
+                       <div className="text-sm font-medium">Case Assigned</div>
+                       <div className="text-xs text-muted-foreground">Officer Mueller assigned to case</div>
+                       <div className="text-[10px] text-muted-foreground mt-1">Today, 09:42 AM</div>
+                    </div>
+                    <div className="relative pl-6">
+                       <div className="absolute -left-[9px] top-1 h-4 w-4 rounded-full bg-muted border-4 border-background"></div>
+                       <div className="text-sm font-medium">Document Uploaded</div>
+                       <div className="text-xs text-muted-foreground">Noise reduction plan v2.pdf uploaded via portal</div>
+                       <div className="text-[10px] text-muted-foreground mt-1">Yesterday, 14:20 PM</div>
+                    </div>
+                    <div className="relative pl-6">
+                       <div className="absolute -left-[9px] top-1 h-4 w-4 rounded-full bg-muted border-4 border-background"></div>
+                       <div className="text-sm font-medium">Case Created</div>
+                       <div className="text-xs text-muted-foreground">Submitted by Applicant</div>
+                       <div className="text-[10px] text-muted-foreground mt-1">10 May, 10:00 AM</div>
+                    </div>
+                 </div>
               </TabsContent>
             </Tabs>
           </Card>
@@ -218,7 +282,7 @@ export default function CaseView() {
                      The requested 24m² extension is at the upper limit (25m²) for simplified procedure. Manual verification of site plan recommended.
                    </p>
                    <div className="pl-6 ml-2">
-                     <Button variant="outline" size="sm" className="h-6 text-[10px] gap-1">
+                     <Button variant="outline" size="sm" className="h-6 text-[10px] gap-1" onClick={handleInspectPlan}>
                        <Eye size={10} /> Inspect Plan
                      </Button>
                    </div>
@@ -239,9 +303,15 @@ export default function CaseView() {
             </ScrollArea>
             <div className="p-3 border-t bg-muted/20">
                <div className="flex gap-2">
-                 <Input className="h-8 text-xs bg-background" placeholder="Ask AI about this case..." />
-                 <Button size="icon" className="h-8 w-8 shrink-0">
-                   <ArrowUpRight size={14} />
+                 <Input 
+                    className="h-8 text-xs bg-background" 
+                    placeholder="Ask AI about this case..." 
+                    value={aiQuery}
+                    onChange={(e) => setAiQuery(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleAiQuery()}
+                 />
+                 <Button size="icon" className="h-8 w-8 shrink-0" onClick={handleAiQuery} disabled={aiLoading}>
+                   {aiLoading ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                  </Button>
                </div>
             </div>

@@ -16,6 +16,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { mockDepartments } from "@/lib/mockData";
+import { useTranslation } from "@/lib/i18n";
 
 const performanceData = [
   { name: 'Mon', completed: 12, incoming: 15 },
@@ -31,11 +32,13 @@ const departmentData = mockDepartments.map(d => ({ name: d.name, value: d.caseCo
 const COLORS = ['#0ea5e9', '#22c55e', '#eab308', '#f97316', '#ef4444'];
 
 export default function Insights() {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-heading font-bold text-foreground">System Insights</h1>
-        <p className="text-muted-foreground">Real-time analytics on case processing and efficiency.</p>
+        <h1 className="text-3xl font-heading font-bold text-foreground">{t("System Insights")}</h1>
+        <p className="text-muted-foreground">{t("Real-time analytics on case processing and efficiency.")}</p>
       </div>
 
       <Tabs defaultValue="overview" className="space-y-6">
@@ -49,8 +52,8 @@ export default function Insights() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
-                <CardTitle>Case Velocity</CardTitle>
-                <CardDescription>Incoming vs Completed cases over the last 7 days.</CardDescription>
+                <CardTitle>{t("Case Velocity")}</CardTitle>
+                <CardDescription>{t("Incoming vs Completed cases over the last 7 days.")}</CardDescription>
               </CardHeader>
               <CardContent className="h-[300px]">
                 <ResponsiveContainer width="100%" height="100%">
@@ -70,8 +73,8 @@ export default function Insights() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Workload by Department</CardTitle>
-                <CardDescription>Current distribution of active cases.</CardDescription>
+                <CardTitle>{t("Workload by Department")}</CardTitle>
+                <CardDescription>{t("Current distribution of active cases.")}</CardDescription>
               </CardHeader>
               <CardContent className="h-[300px]">
                 <ResponsiveContainer width="100%" height="100%">
