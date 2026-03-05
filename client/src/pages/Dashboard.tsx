@@ -11,7 +11,9 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { mockCases, recentActivities } from "@/lib/mockData";
+import { recentActivities } from "@/lib/mockData";
+import type { Case } from "@shared/schema";
+import { useQuery } from "@tanstack/react-query";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 const data = [
@@ -25,6 +27,8 @@ const data = [
 ];
 
 export default function Dashboard() {
+  const { data: cases = [] } = useQuery<Case[]>({ queryKey: ["/api/cases"] });
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -166,7 +170,7 @@ export default function Dashboard() {
               <div className="hidden md:block col-span-1"></div>
             </div>
             <div className="divide-y">
-              {mockCases.map((c) => (
+              {cases.map((c) => (
                 <Link key={c.id} href={`/cases/${c.id}`}>
                   <div className="grid grid-cols-12 gap-4 p-4 items-center hover:bg-muted/30 cursor-pointer transition-colors text-sm">
                     <div className="col-span-4 md:col-span-3 font-medium truncate">

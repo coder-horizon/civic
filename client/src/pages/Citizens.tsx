@@ -13,9 +13,12 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { mockCitizens } from "@/lib/mockData";
+import type { Citizen } from "@shared/schema";
+import { useQuery } from "@tanstack/react-query";
 
 export default function Citizens() {
+  const { data: citizens = [] } = useQuery<Citizen[]>({ queryKey: ["/api/citizens"] });
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -39,7 +42,7 @@ export default function Citizens() {
       </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {mockCitizens.map((citizen) => (
+        {citizens.map((citizen) => (
           <Card key={citizen.id} className="hover:shadow-md transition-shadow cursor-pointer group">
             <CardContent className="p-6">
               <div className="flex items-start justify-between mb-4">

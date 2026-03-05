@@ -27,7 +27,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { mockCases, mockDepartments } from "@/lib/mockData";
+import type { Case, Department } from "@shared/schema";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "@/lib/i18n";
 
 export default function CasesList() {
@@ -35,8 +36,10 @@ export default function CasesList() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const { t } = useTranslation();
+  const { data: cases = [] } = useQuery<Case[]>({ queryKey: ["/api/cases"] });
+  const { data: departments = [] } = useQuery<Department[]>({ queryKey: ["/api/departments"] });
 
-  const filteredCases = mockCases.filter(c => {
+  const filteredCases = cases.filter(c => {
     const matchDept = departmentFilter === "all" || c.department === departmentFilter;
     const matchStatus = statusFilter === "all" || c.status === statusFilter;
     const matchSearch = c.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -79,7 +82,7 @@ export default function CasesList() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Departments</SelectItem>
-                {mockDepartments.map(dept => (
+                {departments.map(dept => (
                   <SelectItem key={dept.id} value={dept.name}>{dept.name}</SelectItem>
                 ))}
               </SelectContent>

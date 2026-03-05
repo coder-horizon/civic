@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useRoute } from "wouter";
-import { mockCases } from "@/lib/mockData";
+import type { Case } from "@shared/schema";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { 
   ArrowLeft, 
   FileText, 
@@ -32,22 +34,82 @@ import { useToast } from "@/hooks/use-toast";
 export default function CaseView() {
   const [match, params] = useRoute("/cases/:id");
   const caseId = params?.id;
-  const caseData = mockCases.find(c => c.id === caseId) || mockCases[0];
+  const { data: caseData, isLoading } = useQuery<Case>({
+    queryKey: ["/api/cases", caseId],
+    enabled: !!caseId,
+  });
   const { toast } = useToast();
+  const qc = useQueryClient();
   const [aiLoading, setAiLoading] = useState(false);
   const [aiQuery, setAiQuery] = useState("");
+  const [assignTo, setAssignTo] = useState("");
+
+  const updateMutation = useMutation<Case, Error, { status?: string; assignedTo?: string | null; priority?: string }>({
+    mutationFn: async (updates) => {
+      const res = await apiRequest("PATCH", `/api/cases/${caseId}`, updates);
+      return res.json();
+    },
+    onSuccess: (updated) => {
+      qc.invalidateQueries({ queryKey: ["/api/cases", caseId] });
+      qc.invalidateQueries({ queryKey: ["/api/cases"] });
+      return updated;
+    },
+    onError: (err) => {
+      toast({ title: "Update failed", description: err.message, variant: "destructive" });
+    },
+  });
+
+  if (isLoading) {
+    return <div className="flex items-center justify-center h-64 text-muted-foreground">Loading case...</div>;
+  }
+
+  if (!caseData) {
+    return <div className="flex items-center justify-center h-64 text-muted-foreground">Case not found.</div>;
+  }
 
   const handleApprove = () => {
-    toast({
-      title: "Case Approved",
-      description: `${caseData.title} has been approved. Notification sent to ${caseData.applicant}.`,
+    updateMutation.mutate({ status: "Approved" }, {
+      onSuccess: () => {
+        toast({
+          title: "Case Approved",
+          description: `${caseData.title} has been approved. Notification sent to ${caseData.applicant}.`,
+        });
+      },
+    });
+  };
+
+  const handleReject = () => {
+    updateMutation.mutate({ status: "Rejected" }, {
+      onSuccess: () => {
+        toast({
+          title: "Case Rejected",
+          description: `${caseData.title} has been rejected.`,
+        });
+      },
+    });
+  };
+
+  const handleReassign = () => {
+    if (!assignTo.trim()) return;
+    updateMutation.mutate({ assignedTo: assignTo.trim(), status: "Processing" }, {
+      onSuccess: () => {
+        toast({
+          title: "Case Reassigned",
+          description: `${caseData.id} assigned to ${assignTo.trim()}.`,
+        });
+        setAssignTo("");
+      },
     });
   };
 
   const handleRequestInfo = () => {
-    toast({
-      title: "Information Requested",
-      description: `Automated email sent to ${caseData.applicant} requesting additional documents.`,
+    updateMutation.mutate({ status: "Review Required" }, {
+      onSuccess: () => {
+        toast({
+          title: "Information Requested",
+          description: `Case set to Review Required. Email sent to ${caseData.applicant}.`,
+        });
+      },
     });
   };
 
@@ -91,12 +153,36 @@ export default function CaseView() {
               <Badge variant={caseData.priority === 'Critical' ? 'destructive' : 'secondary'} className="h-5 text-[10px]">
                 {caseData.priority} Priority
               </Badge>
+              <Badge variant={caseData.status === 'Approved' ? 'default' : caseData.status === 'Rejected' ? 'destructive' : 'secondary'} className="h-5 text-[10px]">
+                {caseData.status}
+              </Badge>
+              {caseData.assignedTo && (
+                <span className="text-xs">Assigned to {caseData.assignedTo}</span>
+              )}
             </div>
           </div>
         </div>
-        <div className="flex gap-2">
-           <Button variant="outline" onClick={handleRequestInfo}>Request Info</Button>
-           <Button className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={handleApprove}>Approve Case</Button>
+        <div className="flex items-center gap-2">
+           <div className="flex items-center gap-2 mr-2">
+             <Input
+               className="h-9 w-[160px] text-sm"
+               placeholder="Assign to..."
+               value={assignTo}
+               onChange={(e) => setAssignTo(e.target.value)}
+               onKeyDown={(e) => e.key === "Enter" && handleReassign()}
+             />
+             <Button variant="outline" size="sm" onClick={handleReassign} disabled={!assignTo.trim() || updateMutation.isPending}>
+               Assign
+             </Button>
+           </div>
+           <Button variant="outline" onClick={handleRequestInfo} disabled={updateMutation.isPending}>Request Info</Button>
+           <Button variant="outline" className="text-destructive border-destructive/50 hover:bg-destructive/10" onClick={handleReject} disabled={updateMutation.isPending || caseData.status === "Rejected"}>
+             Reject
+           </Button>
+           <Button className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={handleApprove} disabled={updateMutation.isPending || caseData.status === "Approved"}>
+             {updateMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+             Approve
+           </Button>
         </div>
       </div>
 

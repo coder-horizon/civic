@@ -15,7 +15,8 @@ import {
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { mockDepartments } from "@/lib/mockData";
+import type { Department } from "@shared/schema";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "@/lib/i18n";
 
 const performanceData = [
@@ -28,11 +29,12 @@ const performanceData = [
   { name: 'Sun', completed: 5, incoming: 6 },
 ];
 
-const departmentData = mockDepartments.map(d => ({ name: d.name, value: d.caseCount }));
 const COLORS = ['#0ea5e9', '#22c55e', '#eab308', '#f97316', '#ef4444'];
 
 export default function Insights() {
   const { t } = useTranslation();
+  const { data: departments = [] } = useQuery<Department[]>({ queryKey: ["/api/departments"] });
+  const departmentData = departments.map(d => ({ name: d.name, value: d.caseCount }));
 
   return (
     <div className="space-y-6">
